@@ -1,26 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Search, Download, Eye, Loader2, RefreshCw, Plus, FileText } from 'lucide-react';
+import { useState } from 'react';
+import { Search, Download, Eye, Plus, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { api, API_BASE_URL } from '@/config/api';
+import { useSessionDataStore } from '@/store/sessionDataStore';
+import { resolveMediaUrl } from '@/hooks/useAnalysis';
+import { openPrintableClinicalReport } from '@/lib/reportGenerator';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-
-interface AnalysisRecord {
-  id: number;
-  job_id: string;
-  visit_id: number;
-  status: string;
-  quality_score: number | null;
-  av_ratio: number | null;
-  dr_grade: number | null;
-  risk_level: string | null;
-  risk_confidence: number | null;
-  report_path: string | null;
-  created_at: string;
-  started_at: string | null;
-  completed_at: string | null;
-  _patient_name?: string;
-}
 
 const DR_LABELS: Record<number, string> = {
   0: 'No DR',
@@ -31,48 +16,20 @@ const DR_LABELS: Record<number, string> = {
 };
 
 export function ReportsList() {
-  const [analyses, setAnalyses] = useState<AnalysisRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const analyses = useSessionDataStore((s) => s.analyses);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'HIGH' | 'MODERATE' | 'LOW'>('all');
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api.get<AnalysisRecord[]>('/analysis/');
-      const completed = res.data.filter((a) => a.status === 'completed');
-      setAnalyses(completed);
-    } catch {
-      // silently handle
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const completed = analyses.filter((a) => a.status === 'completed');
 
-  useEffect(() => {
-    let active = true;
-    api.get<AnalysisRecord[]>('/analysis/')
-      .then((res) => {
-        if (active) {
-          setAnalyses(res.data.filter((a) => a.status === 'completed'));
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const filtered = analyses.filter((a) => {
-    const matchesFilter = filter === 'all' || a.risk_level === filter;
+  const filtered = completed.filter((a) => {
+    const riskLevel = a.results?.risk?.risk_level;
+    const matchesFilter = filter === 'all' || riskLevel === filter;
     const matchesSearch =
       !search ||
       a.job_id.toLowerCase().includes(search.toLowerCase()) ||
-      (a._patient_name || '').toLowerCase().includes(search.toLowerCase());
+      a.patient_name.toLowerCase().includes(search.toLowerCase()) ||
+      a.patient_id.toLowerCase().includes(search.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -85,22 +42,11 @@ export function ReportsList() {
             Diagnostic Reports Archive
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Completed retinal analysis jobs and generated clinical PDF reports
+            Completed retinal analysis jobs saved in your current local browser session
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={loadData}
-            disabled={loading}
-            className="text-xs h-8"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
-            Sync archive
-          </Button>
-
           <Button asChild size="sm" className="text-xs h-8">
             <Link to="/analysis/new">
               <Plus className="mr-1.5 h-3.5 w-3.5" />
@@ -153,18 +99,13 @@ export function ReportsList() {
       </div>
 
       {/* Table */}
-      {loading ? (
-        <div className="flex items-center justify-center h-48 text-muted-foreground text-xs gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <span>Fetching completed reports…</span>
-        </div>
-      ) : filtered.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="panel p-8 text-center text-muted-foreground text-xs space-y-3">
           <FileText className="w-8 h-8 text-muted-foreground/60 mx-auto" />
           <p>
             {search || filter !== 'all'
               ? 'No reports match the selected filters.'
-              : 'No completed analysis reports found in archive.'}
+              : 'No completed analysis reports in this browser session yet.'}
           </p>
           <Button asChild variant="outline" size="sm" className="text-xs">
             <Link to="/analysis/new">Run first analysis</Link>
@@ -177,6 +118,7 @@ export function ReportsList() {
               <thead className="bg-surface-deep/60 text-muted-foreground border-b border-border text-[11px]">
                 <tr>
                   <th className="px-4 py-2.5 font-normal">Job identifier</th>
+                  <th className="px-4 py-2.5 font-normal">Patient</th>
                   <th className="px-4 py-2.5 font-normal">Cardiovascular risk</th>
                   <th className="px-4 py-2.5 font-normal">Diabetic retinopathy</th>
                   <th className="px-4 py-2.5 font-normal">Date completed</th>
@@ -184,78 +126,93 @@ export function ReportsList() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filtered.map((a) => (
-                  <tr
-                    key={a.job_id}
-                    className="hover:bg-surface-deep/40 transition-colors duration-100"
-                  >
-                    <td className="px-4 py-3 font-mono text-[11px] text-foreground font-medium">
-                      <Link
-                        to={`/analysis/${a.job_id}`}
-                        className="hover:text-primary transition-colors"
-                      >
-                        {a.job_id}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      {a.risk_level ? (
-                        <Badge
-                          variant={
-                            a.risk_level === 'HIGH'
-                              ? 'destructive'
-                              : a.risk_level === 'MODERATE'
-                              ? 'warning'
-                              : 'ok'
-                          }
-                          className="text-[11px]"
+                {filtered.map((a) => {
+                  const riskLevel = a.results?.risk?.risk_level;
+                  const drGrade = a.results?.disease?.dr_grade;
+                  const reportUrl = a.results?.report_url ? resolveMediaUrl(a.results.report_url) : '';
+
+                  return (
+                    <tr
+                      key={a.job_id}
+                      className="hover:bg-surface-deep/40 transition-colors duration-100"
+                    >
+                      <td className="px-4 py-3 font-mono text-[11px] text-foreground font-medium">
+                        <Link
+                          to={`/analysis/${a.job_id}`}
+                          className="hover:text-primary transition-colors"
                         >
-                          {a.risk_level} RISK
-                        </Badge>
-                      ) : (
-                        <span className="text-muted-foreground">N/A</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {a.dr_grade != null ? (
-                        <span>
-                          Grade {a.dr_grade} · {DR_LABELS[a.dr_grade] || ''}
-                        </span>
-                      ) : (
-                        'N/A'
-                      )}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
-                      {a.completed_at
-                        ? new Date(a.completed_at).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                          })
-                        : 'N/A'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <Button asChild variant="outline" size="sm" className="h-7 text-xs px-2.5">
-                          <Link to={`/analysis/${a.job_id}`}>
-                            <Eye className="h-3 w-3 mr-1" /> View
-                          </Link>
-                        </Button>
-                        {a.report_path && (
-                          <Button asChild size="sm" className="h-7 text-xs px-2.5">
-                            <a
-                              href={`${API_BASE_URL}${a.report_path}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              download
+                          {a.job_id}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-foreground">{a.patient_name}</td>
+                      <td className="px-4 py-3">
+                        {riskLevel ? (
+                          <Badge
+                            variant={
+                              riskLevel === 'HIGH'
+                                ? 'destructive'
+                                : riskLevel === 'MODERATE'
+                                ? 'warning'
+                                : 'ok'
+                            }
+                            className="text-[11px]"
+                          >
+                            {riskLevel} RISK
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">N/A</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {drGrade != null ? (
+                          <span>
+                            Grade {drGrade} · {DR_LABELS[drGrade] || ''}
+                          </span>
+                        ) : (
+                          'N/A'
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
+                        {a.completed_at
+                          ? new Date(a.completed_at).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                            })
+                          : 'N/A'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <Button asChild variant="outline" size="sm" className="h-7 text-xs px-2.5">
+                            <Link to={`/analysis/${a.job_id}`}>
+                              <Eye className="h-3 w-3 mr-1" /> View
+                            </Link>
+                          </Button>
+                          {reportUrl ? (
+                            <Button asChild size="sm" className="h-7 text-xs px-2.5">
+                              <a
+                                href={reportUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download
+                              >
+                                <Download className="h-3 w-3 mr-1" /> PDF
+                              </a>
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              className="h-7 text-xs px-2.5"
+                              onClick={() => openPrintableClinicalReport(a)}
                             >
                               <Download className="h-3 w-3 mr-1" /> PDF
-                            </a>
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -37,6 +37,8 @@ class RiskResult(BaseModel):
 
 class AnalysisResult(BaseModel):
     status: str
+    image_url: Optional[str] = None
+    masks: Optional[Dict[str, Optional[str]]] = None
     quality: Optional[QualityResult] = None
     biomarkers: Optional[BiomarkerResult] = None
     disease: Optional[DiseaseResult] = None

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import { api } from '@/config/api';
 import { toast } from 'sonner';
+import { useSessionDataStore } from '@/store/sessionDataStore';
 
 export interface VisitData {
   id: number;
@@ -16,7 +16,7 @@ export interface VisitData {
 }
 
 export interface VisitCreate {
-  patient_id: string; // backend patient_id (PAT-XXXX)
+  patient_id: string; // PAT-XXXX
   bp_systolic?: number;
   bp_diastolic?: number;
   blood_sugar?: number;
@@ -26,43 +26,38 @@ export interface VisitCreate {
 
 export function useVisits() {
   const [visits, setVisits] = useState<VisitData[]>([]);
-  const [loading, setLoading] = useState(false);
+  const getVisitsByPatientId = useSessionDataStore((s) => s.getVisitsByPatientId);
+  const getVisitById = useSessionDataStore((s) => s.getVisitById);
+  const addVisit = useSessionDataStore((s) => s.addVisit);
 
-  const fetchPatientVisits = useCallback(async (patientId: string): Promise<VisitData[]> => {
-    setLoading(true);
-    try {
-      const res = await api.get<VisitData[]>(`/visits/patient/${patientId}`);
-      setVisits(res.data);
-      return res.data;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to fetch visits.';
-      toast.error(msg);
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const fetchPatientVisits = useCallback(
+    async (patientId: string): Promise<VisitData[]> => {
+      const list = getVisitsByPatientId(patientId);
+      setVisits(list);
+      return list;
+    },
+    [getVisitsByPatientId]
+  );
 
-  const getVisit = useCallback(async (visitId: string): Promise<VisitData | null> => {
-    try {
-      const res = await api.get<VisitData>(`/visits/${visitId}`);
-      return res.data;
-    } catch {
-      return null;
-    }
-  }, []);
+  const getVisit = useCallback(
+    async (visitId: string): Promise<VisitData | null> => {
+      return getVisitById(visitId);
+    },
+    [getVisitById]
+  );
 
-  const createVisit = useCallback(async (data: VisitCreate): Promise<VisitData | null> => {
-    try {
-      const res = await api.post<VisitData>('/visits/', data);
-      toast.success('Visit created successfully.');
-      return res.data;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to create visit.';
-      toast.error(msg);
-      return null;
-    }
-  }, []);
+  const createVisit = useCallback(
+    async (data: VisitCreate): Promise<VisitData | null> => {
+      const created = addVisit(data);
+      if (!created) {
+        toast.error('Patient not found for visit.');
+        return null;
+      }
+      toast.success('Clinical visit saved to local session.');
+      return created;
+    },
+    [addVisit]
+  );
 
-  return { visits, loading, fetchPatientVisits, getVisit, createVisit };
+  return { visits, loading: false, fetchPatientVisits, getVisit, createVisit };
 }

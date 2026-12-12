@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -6,14 +6,16 @@ import {
   FileText,
   Settings,
   HeartPulse,
-  LogOut,
+  RotateCcw,
   ChevronDown,
   Server,
   User as UserIcon,
+  Home,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useAuthStore } from '@/auth/authStore';
+import { useSessionDataStore } from '@/store/sessionDataStore';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -26,23 +28,23 @@ const navItems = [
 
 export function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, logout } = useAuthStore();
+  const { clinicianProfile, resetSessionData } = useSessionDataStore();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleResetSession = () => {
+    resetSessionData();
+    setUserMenuOpen(false);
+    toast.success('Local browser session reset to default sample cases.');
   };
 
-  const initials = user?.name
-    ? user.name
+  const initials = clinicianProfile.name
+    ? clinicianProfile.name
         .split(' ')
         .map((n) => n[0])
         .join('')
         .toUpperCase()
         .slice(0, 2)
-    : 'DR';
+    : 'LC';
 
   return (
     <aside className="flex h-screen w-64 flex-col border-r border-border bg-surface-deep shrink-0 sticky top-0 z-20">
@@ -107,9 +109,9 @@ export function Sidebar() {
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-foreground truncate">{user?.name || 'Dr. Clinician'}</p>
-            <p className="text-[11px] text-muted-foreground truncate capitalize">
-              {user?.specialization || user?.role || 'Cardiology'}
+            <p className="text-xs font-medium text-foreground truncate">{clinicianProfile.name}</p>
+            <p className="text-[11px] text-muted-foreground truncate">
+              {clinicianProfile.specialization}
             </p>
           </div>
           <ChevronDown
@@ -123,21 +125,29 @@ export function Sidebar() {
         {userMenuOpen && (
           <div className="absolute bottom-16 left-3 right-3 bg-surface border border-border-strong rounded-md shadow-lg p-1.5 z-30 animate-in fade-in duration-100">
             <Link
+              to="/"
+              onClick={() => setUserMenuOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-surface-deep rounded transition-colors duration-150"
+            >
+              <Home className="w-3.5 h-3.5 text-muted-foreground" />
+              Overview Page
+            </Link>
+            <Link
               to="/settings"
               onClick={() => setUserMenuOpen(false)}
               className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-surface-deep rounded transition-colors duration-150"
             >
               <UserIcon className="w-3.5 h-3.5 text-muted-foreground" />
-              Account Settings
+              Session Preferences
             </Link>
             <div className="my-1 border-t border-border" />
             <button
               type="button"
-              onClick={handleLogout}
-              className="w-full flex items-center gap-2 px-3 py-2 text-xs text-destructive hover:bg-destructive/10 rounded transition-colors duration-150 text-left"
+              onClick={handleResetSession}
+              className="w-full flex items-center gap-2 px-3 py-2 text-xs text-warning hover:bg-warning/10 rounded transition-colors duration-150 text-left"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              Sign Out
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset Local Session
             </button>
           </div>
         )}

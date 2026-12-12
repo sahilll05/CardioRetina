@@ -4,8 +4,9 @@ import {
   ArrowLeft, CheckCircle2, Loader2, Download, XCircle, AlertTriangle,
   Activity, RefreshCw, FileText, ChevronRight
 } from 'lucide-react';
-import { useAnalysis } from '@/hooks/useAnalysis';
-import { API_BASE_URL } from '@/config/api';
+import { useAnalysis, resolveMediaUrl } from '@/hooks/useAnalysis';
+import { useSessionDataStore } from '@/store/sessionDataStore';
+import { openPrintableClinicalReport } from '@/lib/reportGenerator';
 import { MaskSplitSlider } from '@/components/FundusViewer/MaskSplitSlider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -78,6 +79,9 @@ export function AnalysisStatus() {
   const status = analysis?.status;
   const results = analysis?.results;
   const reportUrl = results?.report_url ? getReportUrl(results.report_url) : null;
+  const sessionRecord = useSessionDataStore((s) =>
+    jobId ? s.analyses.find((a) => a.job_id === jobId) : undefined
+  );
 
   if (loadError) {
     return (
@@ -127,12 +131,35 @@ export function AnalysisStatus() {
             </Link>
           </Button>
 
-          {status === 'completed' && reportUrl && (
-            <Button asChild size="sm" className="text-xs h-8">
-              <a href={reportUrl} target="_blank" rel="noopener noreferrer" download>
+          {status === 'completed' && (
+            reportUrl ? (
+              <Button asChild size="sm" className="text-xs h-8">
+                <a href={reportUrl} target="_blank" rel="noopener noreferrer" download>
+                  <Download className="mr-1.5 h-3.5 w-3.5" /> Export PDF Report
+                </a>
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                className="text-xs h-8"
+                onClick={() =>
+                  openPrintableClinicalReport(
+                    sessionRecord || {
+                      job_id: jobId || 'JOB',
+                      patient_id: 'LOCAL',
+                      patient_name: 'Session Patient',
+                      visit_id: 'LOCAL',
+                      status: 'completed',
+                      created_at: new Date().toISOString(),
+                      completed_at: new Date().toISOString(),
+                      results,
+                    }
+                  )
+                }
+              >
                 <Download className="mr-1.5 h-3.5 w-3.5" /> Export PDF Report
-              </a>
-            </Button>
+              </Button>
+            )
           )}
         </div>
       </div>
@@ -206,9 +233,9 @@ export function AnalysisStatus() {
 
               <div className="p-4 bg-surface-deep/30">
                 <MaskSplitSlider
-                  rawUrl={`${API_BASE_URL}${results.image_url}`}
-                  vesselMaskUrl={`${API_BASE_URL}${results.masks.vessel}`}
-                  avOverlayUrl={`${API_BASE_URL}${results.masks.av_overlay || results.masks.vessel}`}
+                  rawUrl={resolveMediaUrl(results.image_url)}
+                  vesselMaskUrl={resolveMediaUrl(results.masks.vessel)}
+                  avOverlayUrl={resolveMediaUrl(results.masks.av_overlay || results.masks.vessel)}
                 />
               </div>
             </div>

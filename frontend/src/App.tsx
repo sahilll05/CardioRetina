@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { ProtectedRoute } from '@/auth/ProtectedRoute';
 import { Dashboard } from '@/pages/Dashboard';
 import { PatientList } from '@/pages/Patients/PatientList';
 import { PatientDetail } from '@/pages/Patients/PatientDetail';
@@ -10,24 +9,17 @@ import { ReportsList } from '@/pages/Reports/ReportsList';
 import { QueueMonitor } from '@/pages/Ingestion/QueueMonitor';
 import { Settings } from '@/pages/Settings/Settings';
 import { Landing } from '@/pages/Landing';
-import { LoginPage } from '@/pages/Auth/LoginPage';
 
 export default function App() {
   return (
     <Router>
       <Routes>
-        {/* Public Routes */}
+        {/* Landing Overview */}
         <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/login" element={<Navigate to="/dashboard" replace />} />
 
-        {/* Protected App Routes */}
-        <Route
-          element={
-            <ProtectedRoute>
-              <MainLayout />
-            </ProtectedRoute>
-          }
-        >
+        {/* Direct Open Workstation Routes (No Login Required) */}
+        <Route element={<MainLayout />}>
           <Route path="dashboard" element={<Dashboard />} />
 
           <Route path="patients">

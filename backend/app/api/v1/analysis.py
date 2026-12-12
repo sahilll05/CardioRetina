@@ -8,6 +8,8 @@ from app.models.analysis import Analysis
 from app.schemas.analysis import AnalysisResponse, AnalysisResult
 from app.tasks.analysis_task import run_analysis_pipeline
 from app.config import settings
+import asyncio
+import base64
 import uuid
 import os
 import shutil
@@ -161,3 +163,115 @@ async def get_analysis_result(
         status=analysis.status,
         results=result_obj
     )
+
+
+def _encode_image_data_url(path: str, max_dim: int = 512, as_jpeg: bool = False) -> str | None:
+    """Read an image file, resize to max_dim for lightweight browser session storage, and encode as Data URL."""
+    if not path or not os.path.exists(path):
+        return None
+    import cv2
+
+    img = cv2.imread(path)
+    if img is None:
+        return None
+
+    h, w = img.shape[:2]
+    if max(h, w) > max_dim:
+        scale = max_dim / max(h, w)
+        img = cv2.resize(img, (int(w * scale), int(h * scale)))
+
+    ext = ".jpg" if as_jpeg else ".png"
+    mime = "image/jpeg" if as_jpeg else "image/png"
+    encode_params = [int(cv2.IMWRITE_JPEG_QUALITY), 85] if as_jpeg else []
+    ok, buf = cv2.imencode(ext, img, encode_params)
+    if not ok:
+        return None
+    b64 = base64.b64encode(buf.tobytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+@router.post("/stateless", response_model=AnalysisResponse)
+async def run_stateless_analysis(
+    age: int = Form(...),
+    bp_systolic: float = Form(None),
+    bp_diastolic: float = Form(None),
+    blood_sugar: float = Form(None),
+    cholesterol: float = Form(None),
+    diabetes_history: bool = Form(False),
+    image: UploadFile = File(...),
+):
+    """
+    Stateless ML inference endpoint (no authentication or database required).
+    Executes the 4-model PyTorch pipeline and returns results + base64 masks
+    directly for browser sessionStorage persistence.
+    """
+    from app.ml_interface.pipeline_gateway import PipelineGateway
+
+    job_id = f"JOB-{uuid.uuid4().hex[:12].upper()}"
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    safe_name = os.path.basename(image.filename or "scan.png")
+    image_path = os.path.join(settings.UPLOAD_DIR, f"{job_id}_{safe_name}")
+
+    with open(image_path, "wb") as buffer:
+        shutil.copyfileobj(image.file, buffer)
+
+    clinical_data = {
+        "age": age,
+        "bp_systolic": bp_systolic,
+        "bp_diastolic": bp_diastolic,
+        "blood_sugar": blood_sugar,
+        "cholesterol": cholesterol,
+        "diabetes_history": diabetes_history,
+    }
+
+    mask_paths_to_clean = []
+    try:
+        gateway = PipelineGateway()
+        pipeline_result = await asyncio.to_thread(gateway.run, image_path, clinical_data)
+
+        if pipeline_result.mask_paths:
+            mask_paths_to_clean.extend(
+                p for p in pipeline_result.mask_paths.values() if isinstance(p, str)
+            )
+
+        if pipeline_result.status != "completed":
+            return AnalysisResponse(
+                job_id=job_id,
+                status="failed",
+                results=AnalysisResult(
+                    status="failed",
+                    error_message=pipeline_result.error or "Pipeline failed during execution",
+                ),
+            )
+
+        raw_data_url = _encode_image_data_url(image_path, max_dim=512, as_jpeg=True)
+        vessel_data_url = _encode_image_data_url(
+            (pipeline_result.mask_paths or {}).get("vessel_mask", ""), max_dim=512, as_jpeg=False
+        )
+        av_overlay_data_url = _encode_image_data_url(
+            (pipeline_result.mask_paths or {}).get("av_overlay", ""), max_dim=512, as_jpeg=True
+        )
+
+        return AnalysisResponse(
+            job_id=job_id,
+            status="completed",
+            results=AnalysisResult(
+                status="completed",
+                image_url=raw_data_url,
+                masks={
+                    "vessel": vessel_data_url,
+                    "av_overlay": av_overlay_data_url or vessel_data_url,
+                },
+                quality=pipeline_result.quality,
+                biomarkers=pipeline_result.biomarkers,
+                disease=pipeline_result.disease,
+                risk=pipeline_result.risk,
+            ),
+        )
+    finally:
+        for p in [image_path, *mask_paths_to_clean]:
+            try:
+                if p and os.path.exists(p):
+                    os.remove(p)
+            except OSError:
+                pass

@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Users, Activity, AlertTriangle, Plus, Eye, RefreshCw, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Users, Activity, AlertTriangle, Plus, Eye, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { api } from '@/config/api';
-import { useAuthStore } from '@/auth/authStore';
+import { useSessionDataStore } from '@/store/sessionDataStore';
 import { useWsStore } from '@/store/wsStore';
 import { AlertsTicker } from '@/components/dashboard/AlertsTicker';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { PatientData } from '@/hooks/usePatients';
 
 function StatBlock({
   title,
@@ -45,28 +42,16 @@ function StatBlock({
 }
 
 export function Dashboard() {
-  const { user } = useAuthStore();
+  const patients = useSessionDataStore((s) => s.patients);
+  const clinicianProfile = useSessionDataStore((s) => s.clinicianProfile);
+  const analyses = useSessionDataStore((s) => s.analyses);
   const { criticalAlerts } = useWsStore();
-  const [patients, setPatients] = useState<PatientData[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const patientsRes = await api.get<PatientData[]>('/patients/', { params: { limit: 200 } });
-      setPatients(patientsRes.data);
-    } catch {
-      // silently fail — show 0
-    }
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
 
   const totalPatients = patients.length;
-  const highRiskCount = criticalAlerts.length;
+  const highRiskAnalyses = analyses.filter(
+    (a) => a.status === 'completed' && a.results?.risk?.risk_level === 'HIGH'
+  ).length;
+  const highRiskCount = criticalAlerts.length + highRiskAnalyses;
 
   return (
     <div className="space-y-6">
@@ -79,20 +64,16 @@ export function Dashboard() {
             Workstation Overview
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Logged in as <span className="text-foreground font-medium">{user?.name || 'Dr. Clinician'}</span> ({user?.specialization || 'Cardiology'})
+            Active Session: <span className="text-foreground font-medium">{clinicianProfile.name}</span> ({clinicianProfile.specialization}) · Data saved in browser session only
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={loadData}
-            disabled={loading}
-            className="text-xs h-8"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
-            Sync records
+          <Button asChild variant="outline" size="sm" className="text-xs h-8">
+            <Link to="/patients">
+              <Users className="h-3.5 w-3.5 mr-1.5" />
+              Manage patients
+            </Link>
           </Button>
 
           <Button asChild size="sm" className="text-xs h-8">
@@ -107,8 +88,8 @@ export function Dashboard() {
       {/* Metrics Row */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
         <StatBlock
-          title="Registered cohort"
-          value={loading ? '—' : totalPatients}
+          title="Session cohort"
+          value={totalPatients}
           unit="patients"
           icon={Users}
         />
@@ -177,16 +158,11 @@ export function Dashboard() {
         </div>
 
         <div className="overflow-x-auto">
-          {loading ? (
-            <div className="flex items-center justify-center h-32 text-xs text-muted-foreground gap-2">
-              <RefreshCw className="animate-spin h-4 w-4" />
-              <span>Fetching patient records…</span>
-            </div>
-          ) : patients.length === 0 ? (
+          {patients.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-32 text-xs text-muted-foreground gap-2">
-              <p>No patient records found in local database.</p>
+              <p>No patient records in current browser session.</p>
               <Button asChild size="sm" variant="outline" className="text-xs">
-                <Link to="/analysis/new">Create first patient record</Link>
+                <Link to="/patients">Create first patient record</Link>
               </Button>
             </div>
           ) : (

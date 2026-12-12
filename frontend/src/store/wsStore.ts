@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { api } from '@/config/api';
 
 export interface CriticalAlert {
   id: string;
@@ -21,31 +20,29 @@ interface WsState {
   dismissAlert: (alertId: string, reason: string) => Promise<void>;
 }
 
-const RATE_LIMIT_WINDOW_MS = 5000; // Rate limit: 1 alert per 5 sec (Task 4.6)
+const RATE_LIMIT_WINDOW_MS = 5000;
 
 export const useWsStore = create<WsState>((set, get) => ({
   isConnected: false,
   activeJobs: {},
   criticalAlerts: [],
   lastAlertTimestamp: 0,
-  
+
   connect: (jobId) => {
     set({ isConnected: true });
-    console.log(`Connecting WS for job ${jobId}`);
+    console.log(`Connecting local telemetry for job ${jobId}`);
   },
-  
+
   disconnect: (jobId) => {
     set({ isConnected: false });
-    console.log(`Disconnecting WS for job ${jobId}`);
+    console.log(`Disconnecting local telemetry for job ${jobId}`);
   },
 
   addAlert: (alertData) => {
     const now = Date.now();
     const { lastAlertTimestamp } = get();
-    
-    // Rate limit check: drop if within rate-limit window
+
     if (now - lastAlertTimestamp < RATE_LIMIT_WINDOW_MS) {
-      console.warn('[WS_STORE] Alert rate-limited to prevent notification fatigue');
       return;
     }
 
@@ -63,16 +60,8 @@ export const useWsStore = create<WsState>((set, get) => ({
 
   dismissAlert: async (alertId, reason) => {
     set((state) => ({
-      criticalAlerts: state.criticalAlerts.filter(a => a.id !== alertId)
+      criticalAlerts: state.criticalAlerts.filter((a) => a.id !== alertId),
     }));
-
-    try {
-      // Log dismissal with reason to audit chain API
-      await api.post('/audit/dismiss-alert', { alertId, reason });
-      console.log(`Alert ${alertId} dismissed with reason: ${reason}`);
-    } catch {
-      // Non-blocking log failure
-      console.log(`Alert ${alertId} dismissed locally: ${reason}`);
-    }
-  }
+    console.log(`Alert ${alertId} dismissed in local session: ${reason}`);
+  },
 }));

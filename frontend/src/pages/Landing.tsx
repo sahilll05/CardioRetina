@@ -20,14 +20,14 @@ export function Landing() {
 
           <div className="flex items-center gap-4">
             <Link
-              to="/login"
+              to="/analysis/new"
               className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
             >
-              Sign In
+              New Analysis
             </Link>
             <Button asChild size="sm" className="text-xs">
-              <Link to="/login">
-                Access Portal
+              <Link to="/dashboard">
+                Open Workstation
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Link>
             </Button>
@@ -54,7 +54,7 @@ export function Landing() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button asChild size="lg" className="h-11 px-6 text-sm font-medium">
-                <Link to="/login">
+                <Link to="/dashboard">
                   Enter Clinical Portal
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
@@ -177,7 +177,7 @@ export function Landing() {
                   </ul>
                   <div className="pt-4">
                     <Button asChild size="sm" variant="secondary">
-                      <Link to="/login">Open Clinical Console</Link>
+                      <Link to="/dashboard">Open Clinical Console</Link>
                     </Button>
                   </div>
                 </div>
@@ -207,8 +207,8 @@ export function Landing() {
             <span>&copy; {new Date().getFullYear()} Sahil Powar.</span>
           </div>
           <div className="flex items-center gap-4">
-            <Link to="/login" className="hover:text-foreground transition-colors duration-150">
-              Sign In
+            <Link to="/dashboard" className="hover:text-foreground transition-colors duration-150">
+              Open Workstation
             </Link>
           </div>
         </div>

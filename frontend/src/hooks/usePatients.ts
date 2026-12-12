@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
-import { api } from '@/config/api';
+import { useCallback } from 'react';
 import { toast } from 'sonner';
+import { useSessionDataStore } from '@/store/sessionDataStore';
 
 export interface PatientData {
   id: number;
@@ -29,80 +29,68 @@ export interface PatientCreate {
 export interface PatientUpdate extends Partial<PatientCreate> {}
 
 export function usePatients() {
-  const [patients, setPatients] = useState<PatientData[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const patients = useSessionDataStore((s) => s.patients);
+  const addPatient = useSessionDataStore((s) => s.addPatient);
+  const updatePatientInSession = useSessionDataStore((s) => s.updatePatient);
+  const deletePatientInSession = useSessionDataStore((s) => s.deletePatient);
+  const getPatientById = useSessionDataStore((s) => s.getPatientById);
 
   const fetchPatients = useCallback(async (skip = 0, limit = 100) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.get<PatientData[]>('/patients/', { params: { skip, limit } });
-      setPatients(res.data);
-      return res.data;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to fetch patients.';
-      setError(msg);
-      return [];
-    } finally {
-      setLoading(false);
-    }
+    const current = useSessionDataStore.getState().patients;
+    return current.slice(skip, skip + limit);
   }, []);
 
-  const getPatient = useCallback(async (patientId: string): Promise<PatientData | null> => {
-    try {
-      const res = await api.get<PatientData>(`/patients/${patientId}`);
-      return res.data;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Patient not found.';
-      toast.error(msg);
-      return null;
-    }
-  }, []);
+  const getPatient = useCallback(
+    async (patientId: string): Promise<PatientData | null> => {
+      const found = getPatientById(patientId);
+      if (!found) {
+        toast.error('Patient record not found in local session.');
+        return null;
+      }
+      return found;
+    },
+    [getPatientById]
+  );
 
-  const createPatient = useCallback(async (data: PatientCreate): Promise<PatientData | null> => {
-    try {
-      const res = await api.post<PatientData>('/patients/', data);
-      toast.success(`Patient "${res.data.name}" registered successfully.`);
-      return res.data;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to create patient.';
-      toast.error(msg);
-      return null;
-    }
-  }, []);
+  const createPatient = useCallback(
+    async (data: PatientCreate): Promise<PatientData | null> => {
+      const created = addPatient(data);
+      toast.success(`Patient "${created.name}" saved in local session.`);
+      return created;
+    },
+    [addPatient]
+  );
 
   const updatePatient = useCallback(
     async (patientId: string, data: PatientUpdate): Promise<PatientData | null> => {
-      try {
-        const res = await api.put<PatientData>(`/patients/${patientId}`, data);
-        toast.success('Patient record updated.');
-        return res.data;
-      } catch (err: any) {
-        const msg = err.response?.data?.detail || 'Failed to update patient.';
-        toast.error(msg);
+      const updated = updatePatientInSession(patientId, data);
+      if (!updated) {
+        toast.error('Failed to update patient in local session.');
         return null;
       }
+      toast.success('Patient record updated.');
+      return updated;
     },
-    []
+    [updatePatientInSession]
   );
 
-  const deletePatient = useCallback(async (patientId: string): Promise<boolean> => {
-    try {
-      await api.delete(`/patients/${patientId}`);
-      toast.success('Patient record deleted.');
+  const deletePatient = useCallback(
+    async (patientId: string): Promise<boolean> => {
+      const ok = deletePatientInSession(patientId);
+      if (!ok) {
+        toast.error('Patient record not found.');
+        return false;
+      }
+      toast.success('Patient record removed from local session.');
       return true;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to delete patient.';
-      toast.error(msg);
-      return false;
-    }
-  }, []);
+    },
+    [deletePatientInSession]
+  );
 
   return {
     patients,
-    loading,
-    error,
+    loading: false,
+    error: null as string | null,
     fetchPatients,
     getPatient,
     createPatient,

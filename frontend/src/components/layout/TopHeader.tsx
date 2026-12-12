@@ -48,7 +48,7 @@ export function TopHeader() {
       <div className="flex items-center gap-4">
         <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded border border-border bg-surface-deep text-xs text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 text-ok" />
-          <span>Local Engine Active</span>
+          <span>Local Session Storage</span>
           <span className="text-border-strong">|</span>
           <span className="font-mono text-[11px] text-cool">v1.4.0</span>
         </div>

@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePatients, type PatientData } from '@/hooks/usePatients';
 import { useVisits, type VisitData } from '@/hooks/useVisits';
 import { useAnalysis } from '@/hooks/useAnalysis';
+import { HAS_REMOTE_API } from '@/config/api';
 import { AddPatientModal } from '@/components/modals/AddPatientModal';
 import { AddVisitModal } from '@/components/modals/AddVisitModal';
 import { Button } from '@/components/ui/button';
@@ -104,6 +105,7 @@ export function NewAnalysisWizard() {
 
     const jobId = await startAnalysis({
       patient_id: selectedPatient.patient_id,
+      patient_name: selectedPatient.name,
       visit_id: String(selectedVisit.visit_id),
       age: selectedPatient.age,
       bp_systolic: selectedVisit.bp_systolic ?? undefined,
@@ -115,13 +117,6 @@ export function NewAnalysisWizard() {
     });
 
     if (jobId) {
-      const saved: Array<{ job_id: string; patient_name: string }> = JSON.parse(
-        localStorage.getItem('cr_completed_jobs') || '[]'
-      );
-      if (!saved.find((j) => j.job_id === jobId)) {
-        saved.push({ job_id: jobId, patient_name: selectedPatient.name });
-        localStorage.setItem('cr_completed_jobs', JSON.stringify(saved));
-      }
       navigate(`/analysis/${jobId}`);
     }
   };
@@ -477,6 +472,11 @@ export function NewAnalysisWizard() {
                   <p className="text-[11px] leading-relaxed">
                     Executing sequential inference: Stage 1 Quality Check (MobileNetV3) &rarr; Stage 2 Vessel Segmentation (U-Net++) &rarr; Stage 3 Arteriolar/Venular Ratio &rarr; Stage 4 Diabetic Retinopathy Classification (EfficientNet-B3).
                   </p>
+                  {!HAS_REMOTE_API && (
+                    <p className="text-[11px] text-warning border-t border-border pt-2">
+                      Note: No ML inference server URL is configured in this static frontend deployment. Patient and visit data are saved strictly in your browser session.
+                    </p>
+                  )}
                 </div>
               </motion.div>
             )}
