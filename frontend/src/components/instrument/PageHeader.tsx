@@ -33,7 +33,7 @@ export function PageHeader({
         <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ui-accent-text)]">
           {kicker}
         </div>
-        <h1 className="font-serif text-[var(--text-2xl)] font-medium tracking-tight text-[var(--ui-text)]">
+        <h1 className="font-serif text-[length:var(--text-2xl)] font-medium tracking-tight text-[var(--ui-text)]">
           {title}
           {italicWord && (
             <>

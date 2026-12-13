@@ -208,14 +208,15 @@ export function Landing() {
                 <Badge variant="accent">Sub-350MB Pipeline</Badge>
               </div>
 
-              <h1 className="font-serif text-[var(--text-display)] font-medium tracking-tight text-[var(--ui-text)] leading-[1.08]">
-                Vascular truth, read through{' '}
+              <h1 className="font-serif text-[length:var(--text-display)] font-semibold tracking-tight text-[var(--ui-text)] leading-[1.04]">
+                Vascular truth, read
+                <br />
                 <em className="italic font-normal text-[var(--ui-accent-text)]">
-                  the living retina.
+                  through the living retina.
                 </em>
               </h1>
 
-              <p className="text-[var(--text-base)] sm:text-[var(--text-lg)] text-[var(--ui-text-secondary)] max-w-xl leading-relaxed">
+              <p className="text-[length:var(--text-base)] sm:text-[length:var(--text-lg)] text-[var(--ui-text-secondary)] max-w-xl leading-relaxed">
                 Retinal arterioles and venules mirror systemic coronary health years before clinical events. CardioRetina runs four specialized neural networks to grade retinopathy and stratify cardiovascular risk—directly inside your session.
               </p>
 
@@ -298,7 +299,7 @@ export function Landing() {
                 <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ui-accent-text)]">
                   [ 02 // SEQUENTIAL NEURAL ARCHITECTURE ]
                 </div>
-                <h2 className="font-serif text-[var(--text-2xl)] font-medium text-[var(--ui-text)]">
+                <h2 className="font-serif text-[length:var(--text-2xl)] font-medium text-[var(--ui-text)]">
                   Four specialized instruments,{' '}
                   <em className="italic font-normal text-[var(--ui-accent-text)]">zero black-box shortcuts.</em>
                 </h2>
@@ -359,7 +360,7 @@ export function Landing() {
               <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ui-accent-text)]">
                 [ 03 // CLINICAL BIOMARKERS &amp; BENCHMARKS ]
               </div>
-              <h2 className="font-serif text-[var(--text-2xl)] font-medium text-[var(--ui-text)]">
+              <h2 className="font-serif text-[length:var(--text-2xl)] font-medium text-[var(--ui-text)]">
                 Calibrated microvascular measurements.
               </h2>
               <p className="text-sm text-[var(--ui-text-secondary)]">
@@ -444,7 +445,7 @@ export function Landing() {
                 <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ui-accent-text)]">
                   [ 04 // CLINICAL WORKFLOW IMPACT ]
                 </div>
-                <h2 className="font-serif text-[var(--text-2xl)] font-medium text-[var(--ui-text)]">
+                <h2 className="font-serif text-[length:var(--text-2xl)] font-medium text-[var(--ui-text)]">
                   Minutes at point-of-care instead of weeks of invasive referrals.
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

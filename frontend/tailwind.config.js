@@ -19,7 +19,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ["Space Grotesk", "system-ui", ...defaultTheme.fontFamily.sans],
+        serif: ["Newsreader", "Georgia", ...defaultTheme.fontFamily.serif],
         sans: ["IBM Plex Sans", "system-ui", ...defaultTheme.fontFamily.sans],
         mono: ["JetBrains Mono", ...defaultTheme.fontFamily.mono],
       },

@@ -120,7 +120,7 @@ export function AnalysisStatus() {
             [ DIAGNOSTIC READOUT ]
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-serif text-[var(--text-2xl)] font-medium text-[var(--ui-text)] tracking-tight">
+            <h1 className="font-serif text-[length:var(--text-2xl)] font-medium text-[var(--ui-text)] tracking-tight">
               {!analysis
                 ? 'Initializing Pipeline…'
                 : status === 'processing' || status === 'pending'
