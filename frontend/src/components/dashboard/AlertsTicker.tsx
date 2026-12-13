@@ -17,19 +17,23 @@ export const AlertsTicker: React.FC = () => {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: -10 }}
-            className="flex items-center justify-between p-3 bg-destructive/10 border border-destructive/40 rounded text-xs text-foreground font-normal"
+            className="flex items-center justify-between gap-3 p-3 bg-[var(--ui-signal-fill)]/10 border border-[var(--ui-signal-fill)]/40 rounded-control text-xs text-[var(--ui-text)]"
           >
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
-              <span>{alert.message}</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--ui-signal-fill)] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--ui-signal-fill)]" />
+              </span>
+              <AlertTriangle className="h-4 w-4 text-[var(--ui-signal)] shrink-0" strokeWidth={1.5} />
+              <span className="truncate">{alert.message}</span>
             </div>
             <button
               type="button"
               onClick={() => dismissAlert(alert.id, 'Acknowledged by user')}
-              className="p-1 hover:bg-destructive/20 text-muted-foreground hover:text-foreground rounded transition-colors duration-150"
+              className="p-1.5 hover:bg-[var(--ui-signal-fill)]/20 text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] rounded-control transition-colors duration-150 shrink-0"
               aria-label="Dismiss alert"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </motion.div>
         ))}

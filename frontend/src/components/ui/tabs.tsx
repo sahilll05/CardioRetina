@@ -1,6 +1,5 @@
 import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
-
 import { cn } from "@/lib/utils"
 
 const Tabs = TabsPrimitive.Root
@@ -12,7 +11,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface-deep p-1 text-muted-foreground",
+      "inline-flex items-center justify-center rounded-control border border-[var(--ui-hairline)] bg-[var(--ui-sunken)] p-1 text-[var(--ui-text-muted)]",
       className
     )}
     {...props}
@@ -27,7 +26,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded px-3 py-1 text-xs font-medium ring-offset-background transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-border-strong",
+      "inline-flex items-center justify-center whitespace-nowrap rounded-control px-3 py-1.5 text-xs font-medium ring-offset-[var(--ui-canvas)] transition-colors duration-150 ease-instrument focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-vermilion)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-[var(--ui-surface)] data-[state=active]:text-[var(--ui-text)] data-[state=active]:border data-[state=active]:border-[var(--ui-hairline-strong)]",
       className
     )}
     {...props}
@@ -42,7 +41,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "mt-3 ring-offset-[var(--ui-canvas)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-vermilion)] focus-visible:ring-offset-2",
       className
     )}
     {...props}

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Server, UploadCloud, FolderSync, ShieldCheck, Activity } from 'lucide-react';
+import { Server, UploadCloud, FolderSync, Activity } from 'lucide-react';
 import { useWsStore } from '@/store/wsStore';
+import { PageHeader } from '@/components/instrument/PageHeader';
+import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
 interface IngestionEvent {
@@ -44,108 +46,113 @@ export const QueueMonitor: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="pb-4 border-b border-border">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-medium text-foreground tracking-tight">
-            PACS &amp; DICOM Ingestion Telemetry
-          </h1>
-          <Badge variant={isConnected ? 'ok' : 'secondary'}>
+      <PageHeader
+        kicker="[ 05 // PACS & DICOM GATEWAY ]"
+        title="Ingestion"
+        italicWord="Telemetry"
+        description="Hospital fundus camera listeners, STOW-RS DICOMweb gateway endpoints, and hot-folder study association stream."
+        actions={
+          <Badge variant={isConnected ? 'ok' : 'secondary'} pulseDot={isConnected}>
             {isConnected ? 'Telemetry Online' : 'Local Queue Idle'}
           </Badge>
-        </div>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Real-time hospital imaging feeds, DICOM association listeners, and storage commit logs
-        </p>
-      </div>
+        }
+      />
 
-      {/* Protocol Listeners Row */}
+      {/* Protocol Listeners */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="panel p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <UploadCloud className="h-3.5 w-3.5 text-cool" /> STOW-RS RESTful API
+        <Card cropMarks className="p-5 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--ui-text-muted)]">
+              <UploadCloud className="h-4 w-4 text-[var(--ui-venous)]" strokeWidth={1.5} /> STOW-RS REST
             </span>
             <Badge variant="cool">Listening</Badge>
           </div>
-          <div className="text-sm font-medium text-foreground">HTTPS Endpoint /dicom-web</div>
-          <p className="text-[11px] text-muted-foreground">
-            WADO-RS / STOW-RS cloud PACS gateway accepting direct browser &amp; camera uploads.
+          <div className="font-serif text-base font-medium text-[var(--ui-text)]">
+            HTTPS /dicomweb
+          </div>
+          <p className="text-xs text-[var(--ui-text-secondary)]">
+            WADO-RS &amp; STOW-RS cloud PACS endpoint accepting direct camera and browser DICOM uploads.
           </p>
-        </div>
+        </Card>
 
-        <div className="panel p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <Server className="h-3.5 w-3.5 text-cool" /> C-STORE SCP Service
+        <Card cropMarks className="p-5 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--ui-text-muted)]">
+              <Server className="h-4 w-4 text-[var(--ui-verdigris)]" strokeWidth={1.5} /> C-STORE SCP
             </span>
             <Badge variant="ok">Port 11112</Badge>
           </div>
-          <div className="text-sm font-medium text-foreground">AET: CARDIO_RETINA_SCP</div>
-          <p className="text-[11px] text-muted-foreground">
-            Standard DICOM C-STORE service class provider receiving scans from hospital modalities.
-          </p>
-        </div>
-
-        <div className="panel p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <FolderSync className="h-3.5 w-3.5 text-cool" /> Directory Watcher
-            </span>
-            <Badge variant="secondary">Active</Badge>
+          <div className="font-serif text-base font-medium text-[var(--ui-text)]">
+            AET: CARDIO_RETINA_SCP
           </div>
-          <div className="text-sm font-medium text-foreground">Hot Folder: /backend/uploads</div>
-          <p className="text-[11px] text-muted-foreground">
-            Automatic background scanner importing local fundus camera exports into the queue.
+          <p className="text-xs text-[var(--ui-text-secondary)]">
+            Standard DICOM C-STORE receiver ingesting scans from networked ophthalmic modalities.
           </p>
-        </div>
+        </Card>
+
+        <Card cropMarks className="p-5 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--ui-text-muted)]">
+              <FolderSync className="h-4 w-4 text-[var(--ui-accent-text)]" strokeWidth={1.5} /> DIRECTORY WATCH
+            </span>
+            <Badge variant="secondary">Standby</Badge>
+          </div>
+          <div className="font-serif text-base font-medium text-[var(--ui-text)]">
+            /backend/uploads
+          </div>
+          <p className="text-xs text-[var(--ui-text-secondary)]">
+            Automated background directory watcher importing local camera exports into the queue.
+          </p>
+        </Card>
       </div>
 
-      {/* Live Ingestion Log Stream */}
-      <div className="panel overflow-hidden">
-        <div className="panel-header flex items-center justify-between">
+      {/* Live Stream */}
+      <Card className="overflow-hidden">
+        <div className="panel-header flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-primary" />
-            <h2 className="text-xs font-medium text-foreground">Ingestion Activity Stream</h2>
+            <Activity className="w-4 h-4 text-[var(--ui-vermilion)]" strokeWidth={1.5} />
+            <h2 className="font-serif text-sm font-medium text-[var(--ui-text)]">
+              Ingestion Activity Stream
+            </h2>
           </div>
-          <span className="text-[11px] font-mono text-muted-foreground">
+          <span className="text-[11px] font-mono text-[var(--ui-text-muted)]">
             {events.length} captured event{events.length !== 1 ? 's' : ''}
           </span>
         </div>
 
         <div className="overflow-x-auto">
           {events.length === 0 ? (
-            <div className="p-8 text-center text-xs text-muted-foreground space-y-1">
+            <div className="p-10 text-center text-xs text-[var(--ui-text-muted)] space-y-1.5">
               <p>Awaiting DICOM association traffic…</p>
-              <p className="text-[11px] text-muted-foreground/60">
-                New incoming imaging studies will stream into this console automatically.
+              <p className="text-[11px] opacity-75">
+                Incoming modality studies will stream into this console when a live DICOM receiver is attached.
               </p>
             </div>
           ) : (
             <table className="w-full text-xs text-left">
-              <thead className="bg-surface-deep/60 text-muted-foreground border-b border-border text-[11px]">
+              <thead className="bg-[var(--ui-sunken)]/70 text-[var(--ui-text-muted)] border-b border-[var(--ui-hairline)] font-mono text-[11px]">
                 <tr>
-                  <th className="px-4 py-2 font-normal">Timestamp</th>
-                  <th className="px-4 py-2 font-normal">Protocol</th>
-                  <th className="px-4 py-2 font-normal">Patient MRN</th>
-                  <th className="px-4 py-2 font-normal">Filename</th>
-                  <th className="px-4 py-2 font-normal text-right">Status</th>
+                  <th className="px-4 py-2.5 font-medium">Timestamp</th>
+                  <th className="px-4 py-2.5 font-medium">Protocol</th>
+                  <th className="px-4 py-2.5 font-medium">Patient MRN</th>
+                  <th className="px-4 py-2.5 font-medium">Filename</th>
+                  <th className="px-4 py-2.5 font-medium text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border font-mono text-[11px]">
+              <tbody className="divide-y divide-[var(--ui-hairline)] font-mono text-[11px]">
                 {events.map((e) => (
-                  <tr key={e.id} className="hover:bg-surface-deep/40 transition-colors">
-                    <td className="px-4 py-2.5 text-muted-foreground">{e.timestamp}</td>
-                    <td className="px-4 py-2.5">
-                      <span className="text-cool">{e.source}</span>
+                  <tr
+                    key={e.id}
+                    className="hover:bg-[var(--ui-sunken)]/45 transition-colors"
+                  >
+                    <td className="px-4 py-2.5 text-[var(--ui-text-muted)]">{e.timestamp}</td>
+                    <td className="px-4 py-2.5 text-[var(--ui-venous)]">{e.source}</td>
+                    <td className="px-4 py-2.5 text-[var(--ui-text)]">{e.patientId || '—'}</td>
+                    <td className="px-4 py-2.5 text-[var(--ui-text-secondary)]">
+                      {e.filename || '—'}
                     </td>
-                    <td className="px-4 py-2.5 text-foreground">{e.patientId || '—'}</td>
-                    <td className="px-4 py-2.5 text-muted-foreground">{e.filename || '—'}</td>
                     <td className="px-4 py-2.5 text-right font-sans">
-                      <Badge
-                        variant={e.status === 'completed' ? 'ok' : 'destructive'}
-                        className="text-[10px]"
-                      >
+                      <Badge variant={e.status === 'completed' ? 'ok' : 'destructive'}>
                         {e.status === 'completed' ? 'Ingested' : 'Transfer Failed'}
                       </Badge>
                     </td>
@@ -155,7 +162,7 @@ export const QueueMonitor: React.FC = () => {
             </table>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

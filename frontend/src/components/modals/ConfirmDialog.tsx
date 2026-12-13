@@ -34,28 +34,27 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onCancel}>
-      <DialogContent className="sm:max-w-[420px] bg-surface border-border-strong text-foreground">
+      <DialogContent className="sm:max-w-[420px] bg-[var(--ui-surface)] border-[var(--ui-hairline-strong)] text-[var(--ui-text)]">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-1">
             {variant === 'destructive' && (
-              <div className="w-8 h-8 rounded border border-destructive/30 bg-destructive/10 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-4 h-4 text-destructive" />
+              <div className="w-8 h-8 rounded-control border border-[var(--ui-signal-fill)]/40 bg-[var(--ui-signal-fill)]/12 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-4 h-4 text-[var(--ui-signal)]" strokeWidth={1.5} />
               </div>
             )}
-            <DialogTitle className="text-sm font-medium">{title}</DialogTitle>
+            <DialogTitle className="font-serif text-base font-medium">{title}</DialogTitle>
           </div>
-          <DialogDescription className="text-left text-xs text-muted-foreground leading-relaxed">
+          <DialogDescription className="text-left text-xs text-[var(--ui-text-secondary)] leading-relaxed">
             {description}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0 pt-3 border-t border-border">
+        <DialogFooter className="gap-2 pt-3 border-t border-[var(--ui-hairline)]">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onCancel}
             disabled={isLoading}
-            className="text-xs h-8"
           >
             {cancelLabel}
           </Button>
@@ -65,9 +64,8 @@ export function ConfirmDialog({
             size="sm"
             onClick={onConfirm}
             disabled={isLoading}
-            className="text-xs h-8"
           >
-            {isLoading && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+            {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {confirmLabel}
           </Button>
         </DialogFooter>

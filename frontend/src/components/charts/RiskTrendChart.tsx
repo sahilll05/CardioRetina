@@ -1,37 +1,78 @@
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from 'recharts';
 
-const data = [
-  { date: 'Oct 2023', score: 2, level: 'Low' },
-  { date: 'Nov 2023', score: 3, level: 'Low' },
-  { date: 'Dec 2023', score: 6, level: 'Moderate' },
-  { date: 'Jan 2024', score: 8.5, level: 'High' },
+export interface RiskTrendPoint {
+  date: string;
+  score: number;
+  level: string;
+}
+
+const DEFAULT_DATA: RiskTrendPoint[] = [
+  { date: 'Baseline', score: 2, level: 'LOW' },
+  { date: 'Month 3', score: 3, level: 'MODERATE' },
+  { date: 'Month 6', score: 4, level: 'MODERATE' },
+  { date: 'Latest', score: 5, level: 'MODERATE' },
 ];
 
-export function RiskTrendChart() {
+export function RiskTrendChart({ data = DEFAULT_DATA }: { data?: RiskTrendPoint[] }) {
   return (
-    <div className="h-[300px] w-full">
+    <div className="h-[240px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart
-          data={data}
-          margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
-          <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} />
-          <YAxis domain={[0, 10]} axisLine={false} tickLine={false} tickMargin={10} />
-          
-          <ReferenceLine y={3.5} stroke="hsl(var(--success))" strokeDasharray="3 3" opacity={0.5} label={{ position: 'insideTopLeft', value: 'Low Risk Zone', fill: 'hsl(var(--success))', fontSize: 12, opacity: 0.8 }} />
-          <ReferenceLine y={7.5} stroke="hsl(var(--warning))" strokeDasharray="3 3" opacity={0.5} label={{ position: 'insideTopLeft', value: 'Moderate Risk', fill: 'hsl(var(--warning))', fontSize: 12, opacity: 0.8 }} />
-          
-          <Tooltip 
-            contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+        <LineChart data={data} margin={{ top: 14, right: 16, left: -12, bottom: 4 }}>
+          <CartesianGrid stroke="var(--ui-hairline)" strokeDasharray="3 3" vertical={false} />
+          <XAxis
+            dataKey="date"
+            axisLine={{ stroke: 'var(--ui-hairline)' }}
+            tickLine={false}
+            tick={{ fill: 'var(--ui-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+            tickMargin={8}
           />
-          <Line 
-            type="monotone" 
-            dataKey="score" 
-            stroke="hsl(var(--primary))" 
-            strokeWidth={3}
-            dot={{ r: 5, fill: 'hsl(var(--surface))', strokeWidth: 2 }}
-            activeDot={{ r: 8, strokeWidth: 0, fill: 'hsl(var(--primary))' }}
+          <YAxis
+            domain={[0, 10]}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: 'var(--ui-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+            tickMargin={8}
+          />
+
+          <ReferenceLine
+            y={2}
+            stroke="var(--ui-verdigris-fill)"
+            strokeDasharray="3 3"
+            strokeOpacity={0.65}
+          />
+          <ReferenceLine
+            y={6}
+            stroke="var(--ui-amber-fill)"
+            strokeDasharray="3 3"
+            strokeOpacity={0.65}
+          />
+
+          <Tooltip
+            contentStyle={{
+              backgroundColor: 'var(--ui-raised)',
+              borderColor: 'var(--ui-hairline-strong)',
+              borderRadius: '8px',
+              color: 'var(--ui-text)',
+              fontSize: '12px',
+              fontFamily: 'var(--font-mono)',
+            }}
+          />
+          <Line
+            type="monotone"
+            dataKey="score"
+            stroke="var(--ui-vermilion)"
+            strokeWidth={2.5}
+            dot={{ r: 4, fill: 'var(--ui-surface)', stroke: 'var(--ui-vermilion)', strokeWidth: 2 }}
+            activeDot={{ r: 6, strokeWidth: 0, fill: 'var(--ui-saffron)' }}
           />
         </LineChart>
       </ResponsiveContainer>

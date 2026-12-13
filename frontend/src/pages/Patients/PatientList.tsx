@@ -1,11 +1,28 @@
 import { useState, useEffect } from 'react';
-import { Search, Plus, ChevronLeft, ChevronRight, Activity, Calendar, MoreVertical, Edit2, Trash2, Loader2, User } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  Search,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Activity,
+  Calendar,
+  MoreVertical,
+  Edit2,
+  Trash2,
+} from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Link } from 'react-router-dom';
 import { usePatients, type PatientData, type PatientCreate } from '@/hooks/usePatients';
 import { AddPatientModal } from '@/components/modals/AddPatientModal';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
+import { PageHeader } from '@/components/instrument/PageHeader';
+import { CopyId } from '@/components/instrument/CopyId';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -16,7 +33,7 @@ function RiskBadge({ history }: { history: { diabetes: boolean; hypertension: bo
     return <Badge variant="destructive">High Risk History</Badge>;
   if (history.diabetes || history.hypertension)
     return <Badge variant="warning">Moderate Risk History</Badge>;
-  return <Badge variant="secondary">No Prior History</Badge>;
+  return <Badge variant="ok">Clear Baseline</Badge>;
 }
 
 function PatientCard({
@@ -35,22 +52,23 @@ function PatientCard({
     .toUpperCase()
     .slice(0, 2);
 
-  const hasRisk = patient.diabetes_history || patient.hypertension;
-
   return (
-    <div className="panel p-5 space-y-4 hover:border-border-strong transition-colors duration-150">
+    <Card cropMarks interactive className="p-5 space-y-4">
       <div className="flex justify-between items-start gap-3">
-        <div className="flex items-center space-x-3 min-w-0">
-          <div className="h-9 w-9 rounded border border-border bg-surface-deep flex items-center justify-center text-foreground font-mono text-xs shrink-0 font-medium">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-control border border-[var(--ui-hairline-strong)] bg-[var(--ui-sunken)] flex items-center justify-center text-[var(--ui-accent-text)] font-mono text-xs shrink-0 font-medium">
             {initials}
           </div>
-          <div className="min-w-0">
-            <h3 className="font-medium text-sm text-foreground truncate">
+          <div className="min-w-0 space-y-1">
+            <h3 className="font-serif font-medium text-base text-[var(--ui-text)] truncate">
               {patient.name}
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-              ID: {patient.patient_id} · {patient.age} yrs · {patient.gender || 'Unspecified'}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ui-text-muted)]">
+              <CopyId value={patient.patient_id} />
+              <span className="font-mono text-[11px]">
+                {patient.age} yrs &middot; {patient.gender || 'Unspecified'}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -58,67 +76,60 @@ function PatientCard({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="h-8 w-8 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label="Patient options"
+              className="h-9 w-9 text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-raised)] transition-colors flex items-center justify-center rounded-control"
+              aria-label={`Patient options for ${patient.name}`}
             >
-              <MoreVertical className="h-4 w-4" />
+              <MoreVertical className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-surface border-border-strong text-xs">
-            <DropdownMenuItem
-              onClick={() => onEdit(patient)}
-              className="cursor-pointer text-foreground hover:bg-surface-deep"
-            >
-              <Edit2 className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Edit record
+          <DropdownMenuContent align="end" className="text-xs">
+            <DropdownMenuItem onClick={() => onEdit(patient)} className="cursor-pointer">
+              <Edit2 className="w-3.5 h-3.5 mr-2 text-[var(--ui-text-muted)]" strokeWidth={1.5} />
+              Edit record
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="cursor-pointer text-destructive hover:bg-destructive/10"
+              className="cursor-pointer text-[var(--ui-signal)] focus:text-[var(--ui-signal)]"
               onClick={() => onDelete(patient)}
             >
-              <Trash2 className="w-3.5 h-3.5 mr-2" /> Delete record
+              <Trash2 className="w-3.5 h-3.5 mr-2" strokeWidth={1.5} />
+              Delete record
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground border-y border-border py-2.5">
-        <div className="flex items-center gap-1.5 truncate">
-          <Calendar className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-          <span className="truncate">Registered: {new Date(patient.created_at).toLocaleDateString()}</span>
+      <div className="grid grid-cols-2 gap-2 text-xs text-[var(--ui-text-muted)] border-y border-[var(--ui-hairline)] py-2.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+          <span className="truncate font-mono text-[11px]">
+            {new Date(patient.created_at).toLocaleDateString()}
+          </span>
         </div>
         {patient.phone ? (
-          <div className="flex items-center gap-1.5 truncate">
-            <Activity className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-            <span className="truncate font-mono">{patient.phone}</span>
+          <div className="flex items-center gap-1.5 min-w-0 justify-end">
+            <Activity className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+            <span className="truncate font-mono text-[11px]">{patient.phone}</span>
           </div>
         ) : (
-          <div className="text-muted-foreground/60 italic text-[11px]">No contact phone</div>
+          <div className="text-right text-[11px] opacity-70">No phone</div>
         )}
       </div>
 
       <div className="flex flex-wrap gap-1.5 items-center">
         <RiskBadge history={{ diabetes: patient.diabetes_history, hypertension: patient.hypertension }} />
-        {patient.diabetes_history && (
-          <Badge variant="outline" className="text-[11px]">
-            Diabetes Mellitus
-          </Badge>
-        )}
-        {patient.hypertension && (
-          <Badge variant="outline" className="text-[11px]">
-            Hypertension
-          </Badge>
-        )}
+        {patient.diabetes_history && <Badge variant="outline">Diabetes Mellitus</Badge>}
+        {patient.hypertension && <Badge variant="outline">Hypertension</Badge>}
       </div>
 
-      <div className="pt-2 flex gap-2">
-        <Button asChild variant="outline" size="sm" className="flex-1 text-xs h-8">
-          <Link to={`/patients/${patient.patient_id}`}>View Clinical Details</Link>
+      <div className="pt-1 flex flex-col sm:flex-row gap-2">
+        <Button asChild variant="outline" size="sm" className="flex-1">
+          <Link to={`/patients/${patient.patient_id}`}>Clinical Dossier</Link>
         </Button>
-        <Button asChild size="sm" className="flex-1 text-xs h-8">
-          <Link to={`/analysis/new?patientId=${patient.patient_id}`}>New Scan Analysis</Link>
+        <Button asChild variant="vermilion" size="sm" className="flex-1">
+          <Link to={`/analysis/new?patientId=${patient.patient_id}`}>New Retinal Scan</Link>
         </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -130,7 +141,7 @@ export function PatientList() {
   const [deleteTarget, setDeleteTarget] = useState<PatientData | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const { patients, loading, fetchPatients, createPatient, updatePatient, deletePatient } = usePatients();
+  const { patients, fetchPatients, createPatient, updatePatient, deletePatient } = usePatients();
 
   useEffect(() => {
     fetchPatients();
@@ -147,9 +158,7 @@ export function PatientList() {
 
   const handleCreate = async (data: PatientCreate) => {
     const result = await createPatient(data);
-    if (result) {
-      await fetchPatients();
-    }
+    if (result) await fetchPatients();
     return result;
   };
 
@@ -167,38 +176,37 @@ export function PatientList() {
     if (!deleteTarget) return;
     setIsDeleting(true);
     const ok = await deletePatient(deleteTarget.patient_id);
-    if (ok) {
-      await fetchPatients();
-    }
+    if (ok) await fetchPatients();
     setIsDeleting(false);
     setDeleteTarget(null);
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <h1 className="text-xl font-medium text-foreground tracking-tight">
-            Patient Registry
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Active patient clinical records and history
-          </p>
-        </div>
-
-        <Button onClick={() => setAddModalOpen(true)} size="sm" className="text-xs h-8">
-          <Plus className="mr-1.5 h-3.5 w-3.5" /> Register new patient
-        </Button>
-      </div>
+      <PageHeader
+        kicker="[ 02 // COHORT DIRECTORY ]"
+        title="Patient"
+        italicWord="Registry"
+        description="Select any patient case to inspect vitals and historical retinal screenings, or register new records inside your local session."
+        actions={
+          <Button onClick={() => setAddModalOpen(true)} variant="vermilion" size="sm">
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+            Register Patient
+          </Button>
+        }
+      />
 
       {/* Filter Bar */}
-      <div className="panel p-3 flex flex-wrap gap-4 items-center justify-between">
-        <div className="relative flex-1 min-w-[240px] max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+      <Card className="p-3.5 flex flex-wrap gap-3 items-center justify-between">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ui-text-muted)]"
+            strokeWidth={1.5}
+          />
           <input
-            placeholder="Search patient by name or ID…"
-            className="w-full pl-9 pr-3 py-1.5 bg-surface-deep border border-border text-foreground placeholder-muted-foreground focus:outline-none focus:border-border-strong text-xs rounded"
+            aria-label="Search patient by name or ID"
+            placeholder="Search patient by name or record ID…"
+            className="w-full pl-9 pr-3 py-2 bg-[var(--ui-sunken)] border border-[var(--ui-hairline)] text-[var(--ui-text)] placeholder:text-[var(--ui-text-muted)] focus:outline-none focus:border-[var(--ui-hairline-strong)] text-xs rounded-control"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -207,55 +215,44 @@ export function PatientList() {
           />
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />}
-          <span>
-            {filtered.length} patient{filtered.length !== 1 ? 's' : ''} in directory
-          </span>
-        </div>
-      </div>
+        <span className="font-mono text-xs text-[var(--ui-text-muted)]">
+          {filtered.length} patient{filtered.length !== 1 ? 's' : ''} in session
+        </span>
+      </Card>
 
-      {/* Main Content */}
-      {loading ? (
-        <div className="flex items-center justify-center h-48 text-muted-foreground text-xs gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <span>Accessing patient records…</span>
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="panel p-8 text-center text-muted-foreground text-xs space-y-3">
-          <p>{search ? 'No patient records match the search query.' : 'Patient registry is currently empty.'}</p>
+      {/* Main Grid */}
+      {filtered.length === 0 ? (
+        <Card className="p-10 text-center text-[var(--ui-text-muted)] text-xs space-y-3">
+          <p>{search ? 'No patient records match your search.' : 'Patient registry is currently empty.'}</p>
           {!search && (
-            <Button onClick={() => setAddModalOpen(true)} variant="outline" size="sm" className="text-xs">
-              <Plus className="h-3.5 w-3.5 mr-1.5" /> Initialize first record
+            <Button onClick={() => setAddModalOpen(true)} variant="outline" size="sm">
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Initialize First Record
             </Button>
           )}
-        </div>
+        </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          <AnimatePresence>
-            {paginated.map((p) => (
-              <PatientCard
-                key={p.patient_id}
-                patient={p}
-                onEdit={(pat) => setEditPatient(pat)}
-                onDelete={(pat) => setDeleteTarget(pat)}
-              />
-            ))}
-          </AnimatePresence>
+        <div className="grid gap-5 md:grid-cols-2">
+          {paginated.map((p) => (
+            <PatientCard
+              key={p.patient_id}
+              patient={p}
+              onEdit={(pat) => setEditPatient(pat)}
+              onDelete={(pat) => setDeleteTarget(pat)}
+            />
+          ))}
         </div>
       )}
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-border text-xs text-muted-foreground">
+        <div className="flex items-center justify-between pt-4 border-t border-[var(--ui-hairline)] text-xs text-[var(--ui-text-muted)]">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 text-xs"
             disabled={page === 1}
             onClick={() => setPage((p) => p - 1)}
           >
-            <ChevronLeft className="h-3.5 w-3.5 mr-1" /> Previous
+            <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} /> Previous
           </Button>
           <div className="font-mono text-[11px]">
             Page {page} of {totalPages}
@@ -263,23 +260,20 @@ export function PatientList() {
           <Button
             variant="outline"
             size="sm"
-            className="h-8 text-xs"
             disabled={page === totalPages}
             onClick={() => setPage((p) => p + 1)}
           >
-            Next <ChevronRight className="h-3.5 w-3.5 ml-1" />
+            Next <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
           </Button>
         </div>
       )}
 
-      {/* Add Patient Modal */}
       <AddPatientModal
         open={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         onSave={handleCreate}
       />
 
-      {/* Edit Patient Modal */}
       <AddPatientModal
         open={!!editPatient}
         onClose={() => setEditPatient(null)}
@@ -287,11 +281,10 @@ export function PatientList() {
         editPatient={editPatient}
       />
 
-      {/* Delete Confirm */}
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete Patient Record"
-        description={`This action will permanently delete "${deleteTarget?.name}" (ID: ${deleteTarget?.patient_id}) and any associated retinal scans.`}
+        description={`This action will permanently remove "${deleteTarget?.name}" (${deleteTarget?.patient_id}) and associated visit entries from this browser session.`}
         confirmLabel="Confirm Deletion"
         isLoading={isDeleting}
         onConfirm={handleDelete}

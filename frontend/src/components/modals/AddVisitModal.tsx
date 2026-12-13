@@ -59,84 +59,104 @@ export function AddVisitModal({ open, patientId, onClose, onSave }: AddVisitModa
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[480px] bg-surface border-border-strong text-foreground">
+      <DialogContent className="sm:max-w-[480px] bg-[var(--ui-surface)] border-[var(--ui-hairline-strong)] text-[var(--ui-text)]">
         <DialogHeader>
-          <DialogTitle className="text-base font-medium">Log Clinical Visit</DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Record clinical measurements for today’s consultation. Values feed directly into the cardiovascular risk stratification engine.
+          <DialogTitle className="font-serif text-lg font-medium">Log Clinical Visit</DialogTitle>
+          <DialogDescription className="text-xs text-[var(--ui-text-secondary)]">
+            Record vitals for this consultation. Measurements feed into the cardiovascular risk stratification engine.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
           <div className="grid grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
-              <Label htmlFor="bp_systolic" className="text-xs text-muted-foreground">Systolic BP (mmHg)</Label>
+              <Label htmlFor="bp_systolic" className="text-xs text-[var(--ui-text-muted)]">
+                Systolic BP (mmHg)
+              </Label>
               <Input
                 id="bp_systolic"
                 type="number"
                 placeholder="120"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('bp_systolic')}
               />
-              {errors.bp_systolic && <p className="text-destructive text-[11px]">{errors.bp_systolic.message}</p>}
+              {errors.bp_systolic && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.bp_systolic.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bp_diastolic" className="text-xs text-muted-foreground">Diastolic BP (mmHg)</Label>
+              <Label htmlFor="bp_diastolic" className="text-xs text-[var(--ui-text-muted)]">
+                Diastolic BP (mmHg)
+              </Label>
               <Input
                 id="bp_diastolic"
                 type="number"
                 placeholder="80"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('bp_diastolic')}
               />
-              {errors.bp_diastolic && <p className="text-destructive text-[11px]">{errors.bp_diastolic.message}</p>}
+              {errors.bp_diastolic && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.bp_diastolic.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="blood_sugar" className="text-xs text-muted-foreground">Fasting glucose (mg/dL)</Label>
+              <Label htmlFor="blood_sugar" className="text-xs text-[var(--ui-text-muted)]">
+                Fasting glucose (mg/dL)
+              </Label>
               <Input
                 id="blood_sugar"
                 type="number"
                 placeholder="100"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('blood_sugar')}
               />
-              {errors.blood_sugar && <p className="text-destructive text-[11px]">{errors.blood_sugar.message}</p>}
+              {errors.blood_sugar && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.blood_sugar.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cholesterol" className="text-xs text-muted-foreground">Total cholesterol (mg/dL)</Label>
+              <Label htmlFor="cholesterol" className="text-xs text-[var(--ui-text-muted)]">
+                Total cholesterol (mg/dL)
+              </Label>
               <Input
                 id="cholesterol"
                 type="number"
                 placeholder="180"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('cholesterol')}
               />
-              {errors.cholesterol && <p className="text-destructive text-[11px]">{errors.cholesterol.message}</p>}
+              {errors.cholesterol && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.cholesterol.message}</p>
+              )}
             </div>
             <div className="col-span-2 space-y-1.5">
-              <Label htmlFor="hba1c" className="text-xs text-muted-foreground">Glycated hemoglobin HbA1c (%)</Label>
+              <Label htmlFor="hba1c" className="text-xs text-[var(--ui-text-muted)]">
+                Glycated hemoglobin HbA1c (%)
+              </Label>
               <Input
                 id="hba1c"
                 type="number"
                 step="0.1"
                 placeholder="5.7"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('hba1c')}
               />
-              {errors.hba1c && <p className="text-destructive text-[11px]">{errors.hba1c.message}</p>}
+              {errors.hba1c && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.hba1c.message}</p>
+              )}
             </div>
           </div>
 
-          <div className="p-3 bg-surface-deep rounded text-xs text-muted-foreground border border-border">
-            <span className="font-medium text-foreground">Clinical Note:</span> These quantitative measurements are integrated with retinal microvascular biomarkers during risk fusion.
+          <div className="p-3 bg-[var(--ui-sunken)] rounded-control text-xs text-[var(--ui-text-secondary)] border border-[var(--ui-hairline)]">
+            <span className="font-medium text-[var(--ui-text)]">Clinical Note:</span> Stored strictly in your browser session and integrated with retinal biomarkers.
           </div>
 
-          <DialogFooter className="pt-3 border-t border-border">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} className="h-8 text-xs">
+          <DialogFooter className="pt-3 border-t border-[var(--ui-hairline)] gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting} size="sm" className="h-8 text-xs">
-              {isSubmitting && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+            <Button type="submit" variant="vermilion" size="sm" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Save Clinical Visit
             </Button>
           </DialogFooter>

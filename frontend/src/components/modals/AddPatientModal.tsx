@@ -14,7 +14,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import type { PatientCreate, PatientData } from '@/hooks/usePatients';
 
 const schema = z.object({
@@ -88,53 +94,66 @@ export function AddPatientModal({ open, onClose, onSave, editPatient }: AddPatie
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] bg-surface border-border-strong text-foreground">
+      <DialogContent className="sm:max-w-[500px] bg-[var(--ui-surface)] border-[var(--ui-hairline-strong)] text-[var(--ui-text)]">
         <DialogHeader>
-          <DialogTitle className="text-base font-medium">
-            {editPatient ? 'Edit Patient Information' : 'Register New Patient Record'}
+          <DialogTitle className="font-serif text-lg font-medium">
+            {editPatient ? 'Edit Patient Record' : 'Register New Patient'}
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
+          <DialogDescription className="text-xs text-[var(--ui-text-secondary)]">
             {editPatient
-              ? 'Update the clinical records for this patient below.'
-              : 'Enter demographic details to initialize a patient case in the registry.'}
+              ? 'Update clinical demographics stored in your local browser session.'
+              : 'Enter demographic details to initialize a patient record in your local session.'}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
           <div className="grid grid-cols-2 gap-3.5">
             <div className="col-span-2 space-y-1.5">
-              <Label htmlFor="name" className="text-xs text-muted-foreground">Full patient name *</Label>
+              <Label htmlFor="name" className="text-xs text-[var(--ui-text-muted)]">
+                Full patient name *
+              </Label>
               <Input
                 id="name"
-                placeholder="Jane Doe"
-                className="h-8 text-xs bg-surface-deep border-border"
+                placeholder="Elena Rostova"
+                className="text-xs"
                 {...register('name')}
               />
-              {errors.name && <p className="text-destructive text-[11px]">{errors.name.message}</p>}
+              {errors.name && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.name.message}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="age" className="text-xs text-muted-foreground">Age *</Label>
+              <Label htmlFor="age" className="text-xs text-[var(--ui-text-muted)]">
+                Age *
+              </Label>
               <Input
                 id="age"
                 type="number"
                 placeholder="55"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('age')}
               />
-              {errors.age && <p className="text-destructive text-[11px]">{errors.age.message}</p>}
+              {errors.age && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.age.message}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="gender" className="text-xs text-muted-foreground">Biological sex</Label>
+              <Label htmlFor="gender" className="text-xs text-[var(--ui-text-muted)]">
+                Biological sex
+              </Label>
               <Select
                 value={watch('gender') || ''}
                 onValueChange={(v) => setValue('gender', v)}
               >
-                <SelectTrigger id="gender" className="h-8 text-xs bg-surface-deep border-border">
-                  <SelectValue placeholder="Select gender" />
+                <SelectTrigger
+                  id="gender"
+                  className="h-10 sm:h-9 text-xs bg-[var(--ui-sunken)] border-[var(--ui-hairline)]"
+                >
+                  <SelectValue placeholder="Select sex" />
                 </SelectTrigger>
-                <SelectContent className="bg-surface border-border-strong text-xs">
+                <SelectContent className="bg-[var(--ui-raised)] border-[var(--ui-hairline-strong)] text-xs text-[var(--ui-text)]">
                   <SelectItem value="Male">Male</SelectItem>
                   <SelectItem value="Female">Female</SelectItem>
                   <SelectItem value="Other">Other</SelectItem>
@@ -143,43 +162,51 @@ export function AddPatientModal({ open, onClose, onSave, editPatient }: AddPatie
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="phone" className="text-xs text-muted-foreground">Contact phone</Label>
+              <Label htmlFor="phone" className="text-xs text-[var(--ui-text-muted)]">
+                Contact phone
+              </Label>
               <Input
                 id="phone"
                 placeholder="+1-555-0199"
-                className="h-8 text-xs bg-surface-deep border-border font-mono"
+                className="text-xs font-mono"
                 {...register('phone')}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs text-muted-foreground">Contact email</Label>
+              <Label htmlFor="email" className="text-xs text-[var(--ui-text-muted)]">
+                Contact email
+              </Label>
               <Input
                 id="email"
                 type="email"
                 placeholder="patient@example.org"
-                className="h-8 text-xs bg-surface-deep border-border"
+                className="text-xs"
                 {...register('email')}
               />
-              {errors.email && <p className="text-destructive text-[11px]">{errors.email.message}</p>}
+              {errors.email && (
+                <p className="text-[var(--ui-signal)] text-[11px]">{errors.email.message}</p>
+              )}
             </div>
           </div>
 
-          <div className="pt-2 border-t border-border">
-            <p className="text-xs font-medium text-foreground mb-2.5">Documented Medical History</p>
+          <div className="pt-2 border-t border-[var(--ui-hairline)]">
+            <p className="text-xs font-medium text-[var(--ui-text)] mb-2.5">
+              Documented Medical History
+            </p>
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex items-center gap-2 p-2.5 border border-border bg-surface-deep rounded cursor-pointer hover:bg-surface transition-colors">
+              <label className="flex items-center gap-2 p-2.5 border border-[var(--ui-hairline)] bg-[var(--ui-sunken)] rounded-control cursor-pointer hover:border-[var(--ui-hairline-strong)] transition-colors">
                 <input
                   type="checkbox"
-                  className="rounded border-border text-primary"
+                  className="rounded border-[var(--ui-hairline)] accent-[var(--ui-vermilion)]"
                   {...register('diabetes_history')}
                 />
                 <span className="text-xs">Diabetes Mellitus</span>
               </label>
-              <label className="flex items-center gap-2 p-2.5 border border-border bg-surface-deep rounded cursor-pointer hover:bg-surface transition-colors">
+              <label className="flex items-center gap-2 p-2.5 border border-[var(--ui-hairline)] bg-[var(--ui-sunken)] rounded-control cursor-pointer hover:border-[var(--ui-hairline-strong)] transition-colors">
                 <input
                   type="checkbox"
-                  className="rounded border-border text-primary"
+                  className="rounded border-[var(--ui-hairline)] accent-[var(--ui-vermilion)]"
                   {...register('hypertension')}
                 />
                 <span className="text-xs">Hypertension</span>
@@ -187,12 +214,12 @@ export function AddPatientModal({ open, onClose, onSave, editPatient }: AddPatie
             </div>
           </div>
 
-          <DialogFooter className="pt-3 border-t border-border">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} className="h-8 text-xs">
+          <DialogFooter className="pt-3 border-t border-[var(--ui-hairline)] gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting} size="sm" className="h-8 text-xs">
-              {isSubmitting && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+            <Button type="submit" variant="vermilion" size="sm" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {editPatient ? 'Save Changes' : 'Register Patient'}
             </Button>
           </DialogFooter>

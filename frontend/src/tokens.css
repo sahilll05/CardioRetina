@@ -1,99 +1,130 @@
 :root {
-  color-scheme: dark;
+  /* Fluid Modular Type Scale */
+  --text-xs: clamp(0.72rem, 0.70rem + 0.08vw, 0.76rem);
+  --text-sm: clamp(0.84rem, 0.82rem + 0.12vw, 0.90rem);
+  --text-base: clamp(0.95rem, 0.92rem + 0.16vw, 1.03rem);
+  --text-lg: clamp(1.15rem, 1.08rem + 0.28vw, 1.30rem);
+  --text-xl: clamp(1.42rem, 1.30rem + 0.48vw, 1.65rem);
+  --text-2xl: clamp(1.75rem, 1.56rem + 0.82vw, 2.15rem);
+  --text-3xl: clamp(2.15rem, 1.85rem + 1.35vw, 2.75rem);
+  --text-display: clamp(2.40rem, 1.90rem + 2.05vw, 3.35rem);
 
-  /* Spacing Scale */
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
-  --space-4xl: 144px;
+  /* Typography Families — Distinct Biomedical Instrumentation */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-display);
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
-  /* Typography Scale */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
+  /* ── Light Theme: Botanical Clinical Chart & Deep Pine Ink ─────────────── */
+  --background: 144 26% 95%;         /* #F2F7F4 botanical ivory */
+  --foreground: 154 41% 9%;          /* #0D1F17 forest charcoal ink */
+  --card: 140 38% 98%;               /* #FAFDFB warm clinical sheet */
+  --card-foreground: 154 41% 9%;
+  --popover: 0 0% 100%;              /* #FFFFFF elevated sheet */
+  --popover-foreground: 154 41% 9%;
+  --primary: 161 94% 30%;            /* #059669 surgical emerald */
+  --primary-foreground: 153 60% 5%;
+  --secondary: 145 20% 91%;
+  --secondary-foreground: 154 35% 15%;
+  --muted: 145 20% 90%;
+  --muted-foreground: 150 15% 38%;   /* #527061 (>= 5.0:1 on canvas) */
+  --accent: 161 94% 30%;
+  --accent-foreground: 153 60% 5%;
+  --destructive: 0 74% 42%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 144 22% 83%;             /* #C9DCD0 hairline */
+  --input: 144 22% 76%;
+  --ring: 161 94% 30%;
+  --radius: 0.625rem;
 
-  --text-display-s: 1.35rem;
-  --text-display: 1.65rem;
-  --text-section: 1.15rem;
-  --text-title: 1rem;
-  --text-lead: 1.05rem;
+  /* Direct UI Tokens — Light Mode */
+  --ui-canvas: #F2F7F4;
+  --ui-surface: #FAFDFB;
+  --ui-raised: #FFFFFF;
+  --ui-sunken: #E4EFE8;
+  --ui-hairline: #C9DCD0;
+  --ui-hairline-strong: #9BBCAE;
+  --ui-text: #0D1F17;
+  --ui-text-secondary: #365144;
+  --ui-text-muted: #527061;
 
-  /* Motion Curves & Durations */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 200ms;
-  --dur-long: 350ms;
+  /* CardioRetina Emerald & Vascular Semantics — Light */
+  --ui-vermilion: #10B981;           /* Emerald primary accent token */
+  --ui-saffron: #34D399;             /* Mint jade highlight */
+  --ui-accent-text: #047857;         /* Deep emerald inline/display text (5.4:1) */
+  --ui-verdigris: #047857;           /* Normal perfusion / biomarker text */
+  --ui-verdigris-fill: #10B981;
+  --ui-artery: #BE123C;              /* Oxygenated arterial coral-crimson */
+  --ui-venous: #0369A1;              /* Deoxygenated venous azure */
+  --ui-signal: #B91C1C;              /* High CV risk / Proliferative alert */
+  --ui-signal-fill: #DC2626;
+  --ui-amber: #B45309;               /* Moderate / borderline alert */
+  --ui-amber-fill: #D97706;
+  --ui-slate: #475569;
 
-  /* Layout Boundaries */
-  --container: 1440px;
-  --gutter: 32px;
-  --gap-columns: 24px;
+  --ui-grid-line: rgba(13, 31, 23, 0.045);
+  --ui-hero-glow: rgba(16, 185, 129, 0.13);
+  --ui-hero-glow-mid: rgba(16, 185, 129, 0.045);
+  --ui-hero-glow-secondary: rgba(56, 189, 248, 0.06);
+  --ui-selection-bg: rgba(16, 185, 129, 0.22);
 
-  /* Z-Index Hierarchy */
-  --z-base: 1;
-  --z-raised: 10;
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-modal: 400;
-  --z-toast: 500;
-  --z-tooltip: 600;
+  /* Radii & Motion */
+  --radius-card: 10px;
+  --radius-control: 6px;
+  --radius-pill: 9999px;
+  --ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  /* Palette: Hallmark Console (Graphite, Amber Operator, Cool Instrument, Sage Normal, Coral Alert) */
-  --color-paper: oklch(17% 0.008 250);       /* Deep charcoal / graphite ground */
-  --color-paper-2: oklch(21% 0.009 250);     /* Elevated hairline panel surface */
-  --color-paper-3: oklch(13.5% 0.007 250);   /* Sunken well / deep code / viewer background */
+.dark {
+  /* ── Dark Theme (Default): Deep Pine-Obsidian Optical Console ─────────── */
+  --background: 160 29% 4%;          /* #060B09 deep darkroom canvas */
+  --foreground: 147 36% 94%;         /* #ECF5F0 crisp alabaster bone */
+  --card: 160 27% 7%;                /* #0C1411 optical console surface */
+  --card-foreground: 147 36% 94%;
+  --popover: 158 25% 10%;            /* #121E19 raised popover */
+  --popover-foreground: 147 36% 94%;
+  --primary: 160 84% 39%;            /* #10B981 surgical emerald */
+  --primary-foreground: 154 66% 4%;  /* #04140D dark ink on emerald */
+  --secondary: 158 25% 10%;
+  --secondary-foreground: 147 26% 88%;
+  --muted: 158 22% 13%;
+  --muted-foreground: 152 13% 52%;   /* #759184 (>= 4.8:1 on #0C1411) */
+  --accent: 160 84% 39%;
+  --accent-foreground: 154 66% 4%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 147 36% 96%;
+  --border: 154 22% 15%;             /* #1D3128 crisp hairline */
+  --input: 154 22% 19%;
+  --ring: 160 84% 39%;
 
-  --color-ink: oklch(95% 0.005 250);         /* Primary crisp off-white text */
-  --color-ink-2: oklch(83% 0.008 250);       /* Secondary body text */
-  --color-muted: oklch(68% 0.01 250);        /* Muted labels & captions */
+  /* Direct UI Tokens — Dark Ophthalmic Console */
+  --ui-canvas: #060B09;
+  --ui-surface: #0C1411;
+  --ui-raised: #121E19;
+  --ui-sunken: #040806;
+  --ui-hairline: #1D3128;
+  --ui-hairline-strong: #2B493C;
+  --ui-text: #ECF5F0;
+  --ui-text-secondary: #A9C0B5;
+  --ui-text-muted: #759184;
 
-  --color-rule: oklch(31% 0.01 250);         /* Hairline 1px border */
-  --color-rule-2: oklch(42% 0.012 250);      /* Active hairline seam / spine */
+  /* CardioRetina Emerald & Vascular Semantics — Dark */
+  --ui-vermilion: #10B981;           /* Surgical Emerald */
+  --ui-saffron: #34D399;             /* Bio-Mint Highlight */
+  --ui-accent-text: #34D399;         /* 8.9:1 on #060B09 */
+  --ui-verdigris: #34D399;
+  --ui-verdigris-fill: #10B981;
+  --ui-artery: #FB7185;              /* Luminous oxygenated artery coral */
+  --ui-venous: #38BDF8;              /* Crisp deoxygenated vein cyan */
+  --ui-signal: #F87171;
+  --ui-signal-fill: #EF4444;
+  --ui-amber: #FBBF24;
+  --ui-amber-fill: #F59E0B;
+  --ui-slate: #8CA398;
 
-  --color-accent: oklch(82% 0.15 80);        /* Warm amber operator / primary CTA */
-  --color-accent-ink: oklch(18% 0.04 75);    /* Text on warm amber button */
-  --color-accent-soft: oklch(29% 0.05 80);   /* Amber badge tint */
-  --color-focus: oklch(82% 0.15 80);         /* Focus-visible ring */
-
-  --color-cool: oklch(77% 0.12 245);         /* Cool slate/instrument telemetry blue */
-  --color-cool-soft: oklch(29% 0.05 245);    /* Cool telemetry badge tint */
-
-  --color-ok: oklch(76% 0.15 150);           /* Clinical normal / sage green */
-  --color-ok-soft: oklch(24.5% 0.03 150);    /* Normal status badge tint */
-
-  --color-bad: oklch(70% 0.17 25);           /* Clinical abnormal / alert coral */
-  --color-bad-soft: oklch(24.5% 0.035 25);   /* Alert badge tint */
-
-  --color-error: var(--color-bad);
-  --color-success: var(--color-ok);
-
-  /* Fonts */
-  --font-display: "Host Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-body: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-
-  /* Shapes & Radii */
-  --radius-card: 8px;
-  --radius-input: 6px;
-  --radius-pill: 4px;
-  --rule-hair: 1px;
-
-  /* Shadows (Zero blur glow) */
-  --shadow-card: none;
-  --shadow-dropdown: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
-
-  --tracking-display: -0.02em;
-  --display-weight: 500;
+  --ui-grid-line: rgba(52, 211, 153, 0.036);
+  --ui-hero-glow: rgba(16, 185, 129, 0.14);
+  --ui-hero-glow-mid: rgba(16, 185, 129, 0.048);
+  --ui-hero-glow-secondary: rgba(56, 189, 248, 0.055);
+  --ui-selection-bg: rgba(16, 185, 129, 0.28);
 }

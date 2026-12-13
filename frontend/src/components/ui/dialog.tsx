@@ -42,9 +42,12 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+      <DialogPrimitive.Close
+        aria-label="Dismiss modal"
+        className="absolute right-4 top-4 rounded-control p-1 text-[var(--ui-text-muted)] opacity-80 ring-offset-[var(--ui-canvas)] transition-opacity hover:opacity-100 hover:text-[var(--ui-text)] focus:outline-none focus:ring-2 focus:ring-[var(--ui-vermilion)] focus:ring-offset-2 disabled:pointer-events-none"
+      >
+        <X className="h-4 w-4" strokeWidth={1.5} />
+        <span className="sr-only">Dismiss modal</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>

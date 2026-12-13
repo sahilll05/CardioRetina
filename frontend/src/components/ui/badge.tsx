@@ -1,29 +1,28 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded px-2 py-0.5 text-xs font-medium transition-colors duration-150 border",
+  "inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-[11px] font-medium transition-colors duration-150 border whitespace-nowrap",
   {
     variants: {
       variant: {
         default:
-          "border-border bg-surface text-foreground",
+          "border-[var(--ui-hairline)] bg-[var(--ui-raised)] text-[var(--ui-text)]",
         secondary:
-          "border-border bg-surface-deep text-muted-foreground",
+          "border-[var(--ui-hairline)] bg-[var(--ui-sunken)] text-[var(--ui-text-secondary)]",
         accent:
-          "border-primary/40 bg-primary/10 text-primary",
+          "border-[var(--ui-vermilion)]/35 bg-[var(--ui-vermilion)]/10 text-[var(--ui-accent-text)]",
         cool:
-          "border-cool/40 bg-cool/10 text-cool",
+          "border-[var(--ui-venous)]/35 bg-[var(--ui-venous)]/10 text-[var(--ui-venous)]",
         ok:
-          "border-ok/40 bg-ok/10 text-ok",
+          "border-[var(--ui-verdigris-fill)]/35 bg-[var(--ui-verdigris-fill)]/10 text-[var(--ui-verdigris)]",
         warning:
-          "border-warning/40 bg-warning/10 text-warning",
+          "border-[var(--ui-amber-fill)]/40 bg-[var(--ui-amber-fill)]/10 text-[var(--ui-amber)]",
         destructive:
-          "border-destructive/40 bg-destructive/10 text-destructive",
+          "border-[var(--ui-signal-fill)]/40 bg-[var(--ui-signal-fill)]/12 text-[var(--ui-signal)]",
         outline:
-          "border-border text-foreground",
+          "border-[var(--ui-hairline-strong)] bg-transparent text-[var(--ui-text-secondary)]",
       },
     },
     defaultVariants: {
@@ -34,11 +33,37 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  pulseDot?: boolean
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({ className, variant, pulseDot = false, children, ...props }: BadgeProps) {
+  const dotColor =
+    variant === 'destructive'
+      ? 'bg-[var(--ui-signal-fill)]'
+      : variant === 'ok'
+      ? 'bg-[var(--ui-verdigris-fill)]'
+      : variant === 'warning'
+      ? 'bg-[var(--ui-amber-fill)]'
+      : variant === 'cool'
+      ? 'bg-[var(--ui-venous)]'
+      : 'bg-[var(--ui-vermilion)]';
+
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+      {pulseDot && (
+        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+          <span
+            className={cn(
+              "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+              dotColor
+            )}
+          />
+          <span className={cn("relative inline-flex rounded-full h-2 w-2", dotColor)} />
+        </span>
+      )}
+      <span>{children}</span>
+    </div>
   )
 }
 
