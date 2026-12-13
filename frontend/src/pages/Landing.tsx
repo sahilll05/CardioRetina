@@ -209,9 +209,10 @@ export function Landing() {
               </div>
 
               <h1 className="font-serif text-[length:var(--text-display)] font-semibold tracking-tight text-[var(--ui-text)] leading-[1.04]">
-                Vascular truth, read
-                <br />
+                Vascular truth,{' '}
                 <em className="italic font-normal text-[var(--ui-accent-text)]">
+                  read
+                  <br />
                   through the living retina.
                 </em>
               </h1>
