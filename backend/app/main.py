@@ -40,13 +40,6 @@ async def lifespan(app: FastAPI):
         async with async_engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
-        # Automatically ensure default organization & admin exist
-        try:
-            from scripts.create_admin import create_admin
-            await create_admin()
-        except Exception as e:
-            print(f"[INFO] Auto admin initialization note: {e}")
-
         print("[OK] Database tables verified")
     except Exception as e:
         print(f"[WARN] Database unavailable — running in stateless ML inference mode: {e}")
